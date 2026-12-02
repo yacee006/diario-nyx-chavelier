@@ -20,7 +20,10 @@
   let currentUser = null;
   let entries = [], currentIndex = -1, adminMode = false, currentView = 'diary';
   let currentMonth = new Date().getMonth(), pendingImages = [], selectedEntryId = null;
-  let isTurning = false, pageFlip = null, syncingBook = false;
+let isTurning = false, pageFlip = null, syncingBook = false;
+let portraitMode = window.matchMedia('(max-width: 650px)').matches;
+let portraitPageItems = [];
+let currentPortraitPage = 0;
 
   const imageURLCache = new Map();
   const pageCache = new Map();
@@ -243,7 +246,7 @@
 
   const pageMetrics = (entry,first) => {
     const rect = $('bookPages').getBoundingClientRect();
-    const width = Math.max(150,Math.round((rect.width || 1000) / 2));
+    const width = Math.max(150,Math.round((rect.width || 1000) / (portraitMode ? 1 : 2)));
     const height = Math.max(500,Math.round(rect.height || 620));
     const shell = document.createElement('section');
     shell.className = 'paper right-page';
@@ -430,96 +433,322 @@
     return spreads.flatMap(spread => [makeFlipPage('left',leftPageMarkup(spread)),makeFlipPage('right',renderRightSpreadPage(spread))]);
   };
 
-  const renderCurrentPage = () => {
+  const buildPortraitFlipPages = () => {
     const spreads = buildBookSpreads();
+    portraitPageItems = [];
+
     if (!spreads.length) {
-      currentIndex = -1;
-      $('pageCounter').innerHTML = '<strong>Il diario è ancora intonso</strong>';
-      selectedEntryId = null;
-    } else {
-      currentIndex = Math.max(0,Math.min(currentIndex,spreads.length-1));
-      const spread = spreads[currentIndex];
-      const start = spread.spreadIndex === 0 ? 1 : 2 + (spread.spreadIndex-1)*2;
-      const end = Math.min(spread.pageCount,spread.spreadIndex === 0 ? 1 : start+1);
-      $('pageCounter').innerHTML = `<strong>${start === end ? `Pagina ${String(start).padStart(2,'0')}` : `Pagine ${String(start).padStart(2,'0')}–${String(end).padStart(2,'0')}`}</strong> / ${String(spread.pageCount).padStart(2,'0')} · ${escapeHTML(spread.entry.title || 'Ricordo')}`;
-      selectedEntryId = spread.entry.id;
+        return [
+            makeFlipPage('right', `<div class="right-page-inner"><div class="leaf-top"><span>Diario di Nyx Chavelier</span><span>Pagina —</span></div><div class="right-heading"><div class="right-kicker">Una pagina tutta da scrivere</div><h2>Il silenzio della pagina bianca</h2></div><div class="diary-text"><p>Questo è il tuo spazio, Nyx. Apri il calamaio per scrivere la prima pagina.</p></div><div class="right-footer"><span>Le parole restano.</span><span class="flourish">❦</span></div></div>`)
+        ];
     }
-    $('prevPage').disabled = currentIndex <= 0 || isTurning;
-    $('nextPage').disabled = currentIndex < 0 || currentIndex >= spreads.length-1 || isTurning;
+
+    const pages = [];
+
+    const addPage = (spread, spreadIndex, kind, pageIndex, side, html) => {
+        portraitPageItems.push({
+            spreadIndex,
+            entry: spread.entry,
+            kind,
+            pageIndex,
+            pageCount: spread.pageCount
+        });
+
+        pages.push(makeFlipPage(side, html));
+    };
+
+    spreads.forEach((spread, spreadIndex) => {
+        if (spread.spreadIndex === 0) {
+            addPage(
+                spread,
+                spreadIndex,
+                'cover',
+                -1,
+                'left',
+                leftPageMarkup(spread)
+            );
+        } else if (spread.leftPage) {
+            addPage(
+                spread,
+                spreadIndex,
+                'story',
+                spread.leftPageIndex,
+                'right',
+                storyPageMarkup(
+                    spread.entry,
+                    spread.leftPage,
+                    spread.leftPageIndex,
+                    spread.entryIndex
+                )
+            );
+        }
+
+        if (spread.rightPage) {
+            addPage(
+                spread,
+                spreadIndex,
+                'story',
+                spread.rightPageIndex,
+                'right',
+                storyPageMarkup(
+                    spread.entry,
+                    spread.rightPage,
+                    spread.rightPageIndex,
+                    spread.entryIndex
+                )
+            );
+        }
+    });
+
+    return pages;
+};
+
+const portraitIndexForSpread = index => {
+    const pageIndex = portraitPageItems.findIndex(item => item.spreadIndex === index);
+    return pageIndex >= 0 ? pageIndex : 0;
+};
+
+const renderCurrentPage = () => {
+    const spreads = buildBookSpreads();
+
+    if (!spreads.length) {
+        currentIndex = -1;
+        $('pageCounter').innerHTML = '<strong>Il diario è ancora intonso</strong>';
+        selectedEntryId = null;
+    } else if (portraitMode) {
+        currentPortraitPage = Math.max(0, Math.min(currentPortraitPage, portraitPageItems.length - 1));
+
+        const item = portraitPageItems[currentPortraitPage];
+
+        if (item) {
+            currentIndex = item.spreadIndex;
+            selectedEntryId = item.entry.id;
+
+            const label = item.kind === 'cover'
+                ? 'Copertina'
+                : `Pagina ${String(item.pageIndex + 1).padStart(2, '0')} di ${String(item.pageCount).padStart(2, '0')}`;
+
+            $('pageCounter').innerHTML = `<strong>${label}</strong> · ${escapeHTML(item.entry.title || 'Ricordo')}`;
+        } else {
+            currentIndex = -1;
+            selectedEntryId = null;
+        }
+    } else {
+        currentIndex = Math.max(0, Math.min(currentIndex, spreads.length - 1));
+
+        const spread = spreads[currentIndex];
+        const start = spread.spreadIndex === 0 ? 1 : 2 + (spread.spreadIndex - 1) * 2;
+        const end = Math.min(spread.pageCount, spread.spreadIndex === 0 ? 1 : start + 1);
+
+        $('pageCounter').innerHTML = `<strong>${start === end ? `Pagina ${String(start).padStart(2, '0')}` : `Pagine ${String(start).padStart(2, '0')}–${String(end).padStart(2, '0')}`}</strong> / ${String(spread.pageCount).padStart(2, '0')} · ${escapeHTML(spread.entry.title || 'Ricordo')}`;
+
+        selectedEntryId = spread.entry.id;
+    }
+
+    if (portraitMode) {
+        $('prevPage').disabled = currentPortraitPage <= 0 || isTurning;
+        $('nextPage').disabled = currentPortraitPage < 0 || currentPortraitPage >= portraitPageItems.length - 1 || isTurning;
+    } else {
+        $('prevPage').disabled = currentIndex <= 0 || isTurning;
+        $('nextPage').disabled = currentIndex < 0 || currentIndex >= spreads.length - 1 || isTurning;
+    }
+
     $('editEntryBtn').disabled = !selectedEntryId;
     $('deleteEntryBtn').disabled = !selectedEntryId;
     $('pageActions').style.display = adminMode && selectedEntryId ? 'flex' : 'none';
-  };
+};
 
-  const refreshBook = (targetIndex = currentIndex) => {
+const refreshBook = (targetIndex = currentIndex) => {
     const root = $('bookPages');
+    const nextPortraitMode = window.matchMedia('(max-width: 650px)').matches;
+
+    if (pageFlip && nextPortraitMode !== portraitMode) {
+        const parent = root.parentNode;
+        const nextSibling = root.nextSibling;
+
+        pageFlip.destroy();
+        pageFlip = null;
+
+        if (parent && !root.isConnected) {
+            parent.insertBefore(root, nextSibling);
+        }
+
+        pageCache.clear();
+    }
+
+    portraitMode = nextPortraitMode;
+
     const spreads = buildBookSpreads();
-    const safeIndex = spreads.length ? Math.max(0,Math.min(Number(targetIndex) || 0,spreads.length-1)) : 0;
-    const pages = buildFlipPages();
+    const safeIndex = spreads.length
+        ? Math.max(0, Math.min(Number(targetIndex) || 0, spreads.length - 1))
+        : 0;
+
+    let pages;
+
+    if (portraitMode) {
+        pages = buildPortraitFlipPages();
+    } else {
+        portraitPageItems = [];
+        pages = buildFlipPages();
+    }
+
+    const startPage = portraitMode
+        ? portraitIndexForSpread(safeIndex)
+        : safeIndex * 2;
+
     if (!window.St || typeof St.PageFlip !== 'function') {
-      console.error('StPageFlip non è stato caricato. Controlla il percorso di page-flip.browser.js.');
-      toast('Motore del libro non trovato: controlla page-flip.browser.js.');
-      return;
+        console.error('StPageFlip non è stato caricato. Controlla il percorso di page-flip.browser.js.');
+        toast('Motore del libro non trovato: controlla page-flip.browser.js.');
+        return;
     }
+
     syncingBook = true;
+
     try {
-      if (!pageFlip) {
-        root.replaceChildren();
-        pageFlip = new St.PageFlip(root,{width:500,height:620,size:'stretch',minWidth:150,maxWidth:530,minHeight:500,maxHeight:680,drawShadow:true,maxShadowOpacity:.34,flippingTime:1050,usePortrait:false,startPage:safeIndex*2,autoSize:true,showCover:false,mobileScrollSupport:true,swipeDistance:25,clickEventForward:true,useMouseEvents:true,disableFlipByClick:false});
-        pageFlip.on('flip',event => {
-          if (syncingBook) return;
-          const pageNumber = Number(event.data);
-          if (!Number.isFinite(pageNumber)) return;
-          const count = buildBookSpreads().length;
-          currentIndex = count ? Math.max(0,Math.min(Math.floor(pageNumber/2),count-1)) : -1;
-          isTurning = false;
-          renderCurrentPage();
-        });
-        pageFlip.on('changeState',event => {
-          if (syncingBook) return;
-          isTurning = event.data === 'flipping' || event.data === 'user_fold';
-          renderCurrentPage();
-        });
-        pageFlip.loadFromHTML(pages);
-      } else {
-        pageFlip.updateFromHtml(pages);
-        pageFlip.turnToPage(safeIndex*2);
-      }
-      currentIndex = spreads.length ? safeIndex : -1;
-      isTurning = false;
+        if (!pageFlip) {
+            root.replaceChildren();
+
+            pageFlip = new St.PageFlip(root, {
+                width: 500,
+                height: 620,
+                size: 'stretch',
+                minWidth: 150,
+                maxWidth: 530,
+                minHeight: 500,
+                maxHeight: 680,
+                drawShadow: true,
+                maxShadowOpacity: .34,
+                flippingTime: 1050,
+                usePortrait: portraitMode,
+                startPage,
+                autoSize: true,
+                showCover: false,
+                mobileScrollSupport: true,
+                swipeDistance: 25,
+                clickEventForward: true,
+                useMouseEvents: true,
+                disableFlipByClick: false
+            });
+
+            pageFlip.on('flip', event => {
+                if (syncingBook) return;
+
+                const pageNumber = Number(event.data);
+
+                if (!Number.isFinite(pageNumber)) return;
+
+                if (portraitMode) {
+                    currentPortraitPage = Math.max(
+                        0,
+                        Math.min(pageNumber, portraitPageItems.length - 1)
+                    );
+
+                    const item = portraitPageItems[currentPortraitPage];
+                    currentIndex = item ? item.spreadIndex : -1;
+                } else {
+                    const count = buildBookSpreads().length;
+                    currentIndex = count
+                        ? Math.max(0, Math.min(Math.floor(pageNumber / 2), count - 1))
+                        : -1;
+                }
+
+                isTurning = false;
+                renderCurrentPage();
+            });
+
+            pageFlip.on('changeState', event => {
+                if (syncingBook) return;
+
+                isTurning = event.data === 'flipping' || event.data === 'user_fold';
+                renderCurrentPage();
+            });
+
+            pageFlip.loadFromHTML(pages);
+        } else {
+            pageFlip.updateFromHtml(pages);
+            pageFlip.turnToPage(startPage);
+        }
+
+        if (portraitMode) {
+            currentPortraitPage = startPage;
+        }
+
+        currentIndex = spreads.length ? safeIndex : -1;
+        isTurning = false;
+
     } catch (error) {
-      console.error('Errore durante l’aggiornamento del libro:',error);
-      toast('Non è stato possibile aggiornare le pagine del diario.');
-    } finally { syncingBook = false; }
-    renderCurrentPage();
-  };
-
-  const turnTo = targetIndex => {
-    const spreads = buildBookSpreads();
-    if (!pageFlip || isTurning || targetIndex < 0 || targetIndex >= spreads.length || targetIndex === currentIndex) return;
-    if (targetIndex === currentIndex + 1) pageFlip.flipNext('bottom');
-    else if (targetIndex === currentIndex - 1) pageFlip.flipPrev('bottom');
-    else {
-      syncingBook = true;
-      pageFlip.turnToPage(targetIndex*2);
-      currentIndex = targetIndex;
-      syncingBook = false;
-      renderCurrentPage();
+        console.error('Errore durante l’aggiornamento del libro:', error);
+        toast('Non è stato possibile aggiornare le pagine del diario.');
+    } finally {
+        syncingBook = false;
     }
-  };
 
-  const goToSpread = index => {
+    renderCurrentPage();
+};
+
+const turnTo = targetIndex => {
     const spreads = buildBookSpreads();
+
+    if (!pageFlip || isTurning || targetIndex < 0 || targetIndex >= spreads.length) return;
+
+    if (portraitMode) {
+        const targetPage = portraitIndexForSpread(targetIndex);
+
+        syncingBook = true;
+        pageFlip.turnToPage(targetPage);
+
+        currentPortraitPage = targetPage;
+        currentIndex = targetIndex;
+
+        syncingBook = false;
+        renderCurrentPage();
+        return;
+    }
+
+    if (targetIndex === currentIndex) return;
+
+    if (targetIndex === currentIndex + 1) {
+        pageFlip.flipNext('bottom');
+    } else if (targetIndex === currentIndex - 1) {
+        pageFlip.flipPrev('bottom');
+    } else {
+        syncingBook = true;
+        pageFlip.turnToPage(targetIndex * 2);
+        currentIndex = targetIndex;
+        syncingBook = false;
+        renderCurrentPage();
+    }
+};
+
+const goToSpread = index => {
+    const spreads = buildBookSpreads();
+
     if (index < 0 || index >= spreads.length) return;
+
     setView('diary');
-    if (!pageFlip) { refreshBook(index); return; }
+
+    if (!pageFlip) {
+        refreshBook(index);
+        return;
+    }
+
+    const targetPage = portraitMode
+        ? portraitIndexForSpread(index)
+        : index * 2;
+
     syncingBook = true;
-    pageFlip.turnToPage(index*2);
+    pageFlip.turnToPage(targetPage);
+
+    if (portraitMode) {
+        currentPortraitPage = targetPage;
+    }
+
     currentIndex = index;
     isTurning = false;
     syncingBook = false;
+
     renderCurrentPage();
-  };
+};
 
   const renderAlbum = () => {
     const photos = [];
@@ -687,8 +916,25 @@
   $('accessEmail').addEventListener('keydown',event => { if (event.key === 'Enter') $('accessPassword').focus(); });
   document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click',() => setView(button.dataset.view)));
   $('newEntryBtn').addEventListener('click',() => openEditor());
-  $('prevPage').addEventListener('click',() => turnTo(currentIndex-1));
-  $('nextPage').addEventListener('click',() => turnTo(currentIndex+1));
+$('prevPage').addEventListener('click', () => {
+    if (portraitMode) {
+        if (pageFlip && !isTurning && currentPortraitPage > 0) {
+            pageFlip.flipPrev('bottom');
+        }
+    } else {
+        turnTo(currentIndex - 1);
+    }
+});
+
+$('nextPage').addEventListener('click', () => {
+    if (portraitMode) {
+        if (pageFlip && !isTurning && currentPortraitPage < portraitPageItems.length - 1) {
+            pageFlip.flipNext('bottom');
+        }
+    } else {
+        turnTo(currentIndex + 1);
+    }
+});
   $('editEntryBtn').addEventListener('click',() => {
     const entry = entries.find(item => item.id === selectedEntryId);
     if (entry && adminMode) openEditor(entry);
