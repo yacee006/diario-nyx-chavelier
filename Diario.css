@@ -2241,3 +2241,8 @@ button:disabled{
     font-size: 11.5px;
   }
 }
+@media (max-width: 650px) {
+  .book-frame::after {
+    display: none !important;
+  }
+}
