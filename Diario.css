@@ -1724,6 +1724,15 @@ button:disabled{
   border-color: #6a3434;
 }
 
+.diary-text.dense {
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.diary-text.dense p {
+  margin-bottom: 13px;
+}
+
 @media (max-width: 650px) {
   .cover-ornament {
     width: 56px;
