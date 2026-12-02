@@ -1794,3 +1794,450 @@ button:disabled{
         padding-right:12px!important;
     }
 }
+
+@media (max-width: 650px) {
+  .app {
+    width: 100%;
+    padding: 0 7px 24px;
+  }
+
+  .topbar {
+    gap: 10px;
+    padding: 13px 0;
+  }
+
+  .brand {
+    gap: 9px;
+  }
+
+  .brand-kicker {
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  .brand-name {
+    font-size: 21px;
+  }
+
+  .crest {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .header-right {
+    width: 100%;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .nav {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .nav-button {
+    padding: 9px 6px;
+    min-height: 42px;
+    font-size: 12px;
+  }
+
+  .custodian-button {
+    min-height: 42px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .intro {
+    padding: 23px 4px 15px;
+  }
+
+  .intro-kicker {
+    font-size: 8px;
+    letter-spacing: 2.5px;
+  }
+
+  .intro h1 {
+    font-size: clamp(24px, 7vw, 30px);
+    line-height: 1.15;
+  }
+
+  .intro p {
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 0 8px;
+  }
+
+  .book-stage {
+    padding: 5px 0 0;
+  }
+
+  .book-frame {
+    padding: 5px;
+    border-radius: 8px;
+  }
+
+  .book-frame:before {
+    inset: 4px;
+  }
+
+  .book-frame:after {
+    width: 5px;
+    top: 8px;
+    bottom: 8px;
+  }
+
+  .book-pages,
+  .paper {
+    min-height: 550px;
+  }
+
+  .left-page,
+  .right-page {
+    padding: 22px 9px 25px;
+  }
+
+  .left-page-inner,
+  .right-page-inner,
+  .left-writing-inner,
+  .left-cover-inner {
+    min-height: 510px;
+  }
+
+  .leaf-top {
+    font-size: 6px;
+    letter-spacing: .6px;
+    gap: 4px;
+    padding-bottom: 8px;
+  }
+
+  .right-heading {
+    padding-bottom: 10px;
+    margin-bottom: 13px;
+  }
+
+  .right-kicker {
+    font-size: 7px;
+    letter-spacing: 1.5px;
+  }
+
+  .right-heading h2 {
+    font-size: 19px;
+    line-height: 1.2;
+    margin: 8px 0;
+  }
+
+  .right-meta {
+    font-size: 9px;
+    gap: 5px;
+  }
+
+  .right-meta span + span:before {
+    margin-right: 5px;
+  }
+
+  .diary-text {
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.65;
+    padding-right: 1px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .diary-text p {
+    margin-bottom: 10px;
+    text-indent: 1em;
+  }
+
+  .diary-text p:first-child::first-letter {
+    font-size: 32px;
+    padding: 3px 5px 0 0;
+  }
+
+  .diary-text.dense {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+
+  .diary-text.dense p {
+    margin-bottom: 9px;
+  }
+
+  .continuation-heading {
+    font-size: 7px;
+    letter-spacing: 1px;
+    gap: 5px;
+    margin-bottom: 11px;
+  }
+
+  .continuation-heading strong {
+    font-size: 11px;
+  }
+
+  .diary-inline-photo {
+    height: 125px;
+    margin: 7px 0 10px;
+  }
+
+  .diary-inline-photo img {
+    max-width: 96%;
+    max-height: 120px;
+  }
+
+  .right-footer {
+    font-size: 8px;
+    gap: 4px;
+    margin-top: 10px;
+    padding-top: 7px;
+  }
+
+  .book-controls {
+    gap: 10px;
+    padding: 12px 0 5px;
+  }
+
+  .turn-button {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    font-size: 22px;
+    touch-action: manipulation;
+  }
+
+  .page-counter {
+    min-width: 0;
+    max-width: calc(100vw - 125px);
+    font-size: 10px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .page-actions {
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .page-actions button,
+  .admin-actions button,
+  .form-actions button {
+    min-height: 42px;
+  }
+
+  .admin-strip {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .admin-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .admin-actions button {
+    padding: 9px 6px;
+    font-size: 10px;
+  }
+
+  .calendar-card {
+    padding: 12px;
+  }
+
+  .calendar-cell {
+    min-height: 43px;
+    font-size: 12px;
+  }
+
+  .calendar-note {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .album-item {
+    padding: 6px 6px 10px;
+  }
+
+  .album-item img {
+    height: clamp(110px, 35vw, 155px);
+  }
+
+  .album-item p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+
+  .modal {
+    width: 100%;
+    max-height: 94vh;
+    max-height: 94dvh;
+    margin: auto 0;
+  }
+
+  .modal-inner {
+    padding: 22px 15px;
+  }
+
+  .modal-top {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .modal-top h2 {
+    font-size: 21px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+
+  .field.full {
+    grid-column: auto;
+  }
+
+  #entryBody {
+    min-height: 180px;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .form-actions button {
+    flex: 1 1 120px;
+  }
+
+  .image-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .image-preview {
+    width: calc(50% - 4px);
+    min-width: 0;
+  }
+
+  .image-preview-actions button {
+    font-size: 9px;
+  }
+
+  .lightbox {
+    padding: 12px;
+  }
+
+  .lightbox img {
+    max-width: 100%;
+    max-height: 78dvh;
+  }
+
+  .lightbox button {
+    top: 12px;
+    right: 12px;
+  }
+
+  .footer {
+    padding-top: 25px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 390px) {
+  .app {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .brand-name {
+    font-size: 20px;
+  }
+
+  .nav-button {
+    padding: 8px 5px;
+    font-size: 11px;
+  }
+
+  .custodian-button {
+    font-size: 10px;
+    padding: 7px 8px;
+  }
+
+  .book-frame {
+    padding: 4px;
+  }
+
+  .left-page,
+  .right-page {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .diary-text {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .diary-text.dense {
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  .right-heading h2 {
+    font-size: 17px;
+  }
+
+  .right-footer {
+    font-size: 7px;
+  }
+
+  .page-counter {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand-name {
+    font-size: 18px;
+  }
+
+  .custodian-button {
+    font-size: 9px;
+  }
+
+  .book-pages,
+  .paper {
+    min-height: 520px;
+  }
+
+  .left-page,
+  .right-page {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .diary-text {
+    font-size: 11.5px;
+  }
+}
