@@ -612,7 +612,7 @@ const refreshBook = (targetIndex = currentIndex) => {
                 width: 500,
                 height: 620,
                 size: 'stretch',
-                minWidth: 150,
+                minWidth: portraitMode ? 340 : 150,
                 maxWidth: 530,
                 minHeight: 500,
                 maxHeight: 680,
@@ -1067,8 +1067,21 @@ $('nextPage').addEventListener('click', () => {
       $('lightbox').classList.remove('open');
     }
     if (currentView === 'diary' && !$('editorModal').classList.contains('open') && !$('accessModal').classList.contains('open') && !$('lightbox').classList.contains('open')) {
-      if (event.key === 'ArrowRight') turnTo(currentIndex+1);
-      if (event.key === 'ArrowLeft') turnTo(currentIndex-1);
+    if (event.key === 'ArrowRight') {
+      if (portraitMode) {
+        if (!isTurning && currentPortraitPage < portraitPageItems.length - 1) pageFlip?.flipNext('bottom');
+      } else {
+        turnTo(currentIndex + 1);
+      }
+    }
+
+    if (event.key === 'ArrowLeft') {
+      if (portraitMode) {
+        if (!isTurning && currentPortraitPage > 0) pageFlip?.flipPrev('bottom');
+      } else {
+        turnTo(currentIndex - 1);
+      }
+    }
     }
   });
 
