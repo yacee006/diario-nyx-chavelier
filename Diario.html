@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<link rel="icon" type="image/png" href="https://i.imgur.com/4BmdTzS.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171612">
+<title>Il diario di Nyx Chavelier</title>
+<link rel="stylesheet" href="Diario.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand"><div class="crest" aria-hidden="true">✧</div><div><div class="brand-kicker">Un libro di memorie</div><div class="brand-name">Nyx Chavelier</div></div></div>
+    <div class="header-right">
+      <nav class="nav" aria-label="Sezioni del diario">
+        <button class="nav-button active" data-view="diary">Diario</button>
+        <button class="nav-button" data-view="calendar">Calendario</button>
+        <button class="nav-button" data-view="album">Album</button>
+      </nav>
+      <button class="custodian-button" id="custodianBtn"><span class="feather">✒</span><span id="custodianLabel">Apri il calamaio</span></button>
+    </div>
+  </header>
+
+  <section class="intro" id="intro">
+    <div class="intro-kicker">La storia di un Grifondoro</div>
+    <h1>Il diario di Nyx Chavelier</h1>
+    <p>«Alcuni ricordi meritano più di una semplice memoria.»</p>
+    <div class="ornament">✧ ❦ ✧</div>
+  </section>
+
+  <div class="admin-strip" id="adminStrip">
+    <div><strong>Il calamaio è aperto.</strong><small>Puoi scrivere, aggiungere fotografie e prenderti cura delle tue pagine.</small></div>
+    <div class="admin-actions">
+      <button class="primary-button" id="newEntryBtn">＋ Nuova pagina</button>
+      <button class="secondary-button" id="exportBtn">Esporta copia</button>
+      <button class="secondary-button" id="importBtn">Importa copia</button>
+      <input id="importFile" type="file" accept="application/json" hidden>
+    </div>
+  </div>
+
+  <main>
+    <section id="diaryView">
+      <div class="book-stage">
+        <div class="book-glow"></div>
+        <div class="book-frame">
+          <div class="book-pages" id="bookPages"></div>
+        </div>
+        <div class="book-controls">
+          <button class="turn-button" id="prevPage" aria-label="Pagina precedente" title="Pagina precedente">‹</button>
+          <div class="page-counter" id="pageCounter"><strong>Il diario è ancora intonso</strong></div>
+          <button class="turn-button" id="nextPage" aria-label="Pagina successiva" title="Pagina successiva">›</button>
+        </div>
+        <div class="page-actions" id="pageActions">
+          <button class="secondary-button" id="editEntryBtn">Modifica questa pagina</button>
+          <button class="danger-button" id="deleteEntryBtn">Rimuovi pagina</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-panel" id="calendarView">
+      <div class="panel-heading"><div class="kicker">Le date custodite</div><h2>Calendario</h2><p>Un piccolo segno indica i giorni che hanno lasciato un ricordo.</p></div>
+      <div class="calendar-card"><div class="calendar-head"><h3 id="calendarMonth">Gennaio</h3><div class="month-controls"><button id="prevMonth" aria-label="Mese precedente">←</button><button id="nextMonth" aria-label="Mese successivo">→</button></div></div><div class="calendar-grid" id="calendarGrid"></div><p class="calendar-note">Seleziona un giorno contrassegnato per aprire la pagina corrispondente.</p></div>
+    </section>
+
+    <section class="view-panel" id="albumView">
+      <div class="panel-heading"><div class="kicker">Immagini raccolte tra le pagine</div><h2>Album dei ricordi</h2><p>Ogni fotografia aggiunta al diario trova posto anche qui.</p></div>
+      <div class="album-card"><div class="album-grid" id="albumGrid"></div></div>
+    </section>
+  </main>
+  <footer class="footer"><span class="star">✦</span>Custodito con cura da Nyx Chavelier<span class="star">✦</span></footer>
+</div>
+
+<div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+  <div class="modal"><div class="modal-inner">
+    <div class="modal-top"><div><div class="modal-kicker">Il tuo calamaio</div><h2 id="editorTitle">Scrivi una nuova pagina</h2></div><button class="close-button" data-close="editorModal" aria-label="Chiudi">×</button></div>
+    <form id="entryForm">
+      <input type="hidden" id="entryId">
+      <div class="form-grid">
+        <div class="field full"><label for="entryTitle">Titolo della pagina</label><input id="entryTitle" maxlength="110" placeholder="Dai un titolo a questo ricordo"></div>
+        <div class="field"><label>Data</label><div class="date-pair"><input id="entryDay" type="number" min="1" max="31" placeholder="Giorno" required><select id="entryMonth" required><option value="">Mese</option><option value="1">Gennaio</option><option value="2">Febbraio</option><option value="3">Marzo</option><option value="4">Aprile</option><option value="5">Maggio</option><option value="6">Giugno</option><option value="7">Luglio</option><option value="8">Agosto</option><option value="9">Settembre</option><option value="10">Ottobre</option><option value="11">Novembre</option><option value="12">Dicembre</option></select></div></div>
+        <div class="field"><label for="entryPlace">Luogo</label><input id="entryPlace" maxlength="90" placeholder="Hogwarts, Hogsmeade…"></div>
+        <div class="field full"><label for="entryBody">Il racconto</label><textarea id="entryBody" required placeholder="Caro diario, oggi...\n\nRacconta tutto ciò che desideri conservare."></textarea><div class="editor-helper">Per inserire una fotografia in un punto preciso, posiziona il cursore nel racconto e premi «Inserisci qui» sotto la fotografia scelta. Il segnaposto verrà sostituito dall'immagine nel libro.</div></div>
+        <div class="field full"><label for="entryImages">Fotografie e immagini · massimo 10 per giornata</label><div class="upload-box">✧ &nbsp; Aggiungi fotografie alla pagina<input id="entryImages" type="file" accept="image/*" multiple><div class="upload-note" id="uploadNote">Puoi aggiungere fino a 10 fotografie. Appariranno anche nell'album.</div><div class="image-previews" id="imagePreviews"></div></div></div>
+      </div>
+      <div class="form-actions"><button type="button" class="secondary-button" data-close="editorModal">Annulla</button><button type="submit" class="primary-button">Conserva nel diario</button></div>
+    </form>
+  </div></div>
+</div>
+
+<div class="modal-backdrop" id="accessModal" role="dialog" aria-modal="true" aria-labelledby="accessTitle">
+  <div class="modal" style="max-width:430px"><div class="modal-inner"><div class="modal-top"><div><div class="modal-kicker">Area privata</div><h2 id="accessTitle">La chiave del calamaio</h2></div><button class="close-button" data-close="accessModal" aria-label="Chiudi">×</button></div><p class="helper">Zona destinata esclusivamente a Nyx.</p><div class="field"><label for="accessCode">Parola di accesso</label><input id="accessCode" type="password" autocomplete="off" placeholder="Parola di accesso"></div><div class="form-actions"><button class="secondary-button" data-close="accessModal">Annulla</button><button class="primary-button" id="unlockBtn">Apri il calamaio</button></div></div></div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true"><button id="closeLightbox" aria-label="Chiudi immagine">×</button><img id="lightboxImage" alt="Fotografia del diario"><div class="lightbox-caption" id="lightboxCaption"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./page-flip.browser.js"></script>
+<script src="./diario_nyx_script.js"></script>
+</body>
+</html>
