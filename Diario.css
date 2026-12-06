@@ -631,6 +631,7 @@ button:disabled{
 }
 
 .diary-text {
+  text-align: justify;
   font-size: 12px;
   line-height: 1.9;
   color: #514132;
