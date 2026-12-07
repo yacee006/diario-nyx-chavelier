@@ -760,8 +760,9 @@ const goToSpread = index => {
 
   const renderCalendar = () => {
     $('calendarMonth').textContent = months[currentMonth];
-    const offset = (new Date(2024,currentMonth,1).getDay()+6)%7;
-    const count = new Date(2024,currentMonth+1,0).getDate();
+    const year = new Date().getFullYear();
+    const offset = (new Date(year,currentMonth,1).getDay()+6)%7;
+    const count = new Date(year,currentMonth+1,0).getDate();
     const dayNames = ['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
     let html = dayNames.map(day => `<div class="calendar-cell day-name">${day}</div>`).join('');
     for (let i=0;i<offset;i++) html += '<div class="calendar-cell"></div>';
@@ -993,7 +994,7 @@ $('nextPage').addEventListener('click', () => {
     if (!currentUser) { toast('Accedi prima di salvare una pagina.'); return; }
     const day = Number($('entryDay').value);
     const month = Number($('entryMonth').value);
-    const maxDay = month ? new Date(2024,month,0).getDate() : 31;
+    const maxDay = month ? new Date(new Date().getFullYear(),month,0).getDate() : 31;
     if (!month || !day || day < 1 || day > maxDay) { toast('Controlla la data inserita.'); return; }
     if (pendingImages.length > MAX_IMAGES) { toast(`Una giornata può contenere al massimo ${MAX_IMAGES} fotografie.`); return; }
     const id = $('entryId').value || crypto.randomUUID();
