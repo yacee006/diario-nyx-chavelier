@@ -344,18 +344,18 @@ button:disabled{
   pointer-events: none;
 }
 
-.book-frame:after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 16px;
-  bottom: 16px;
-  width: 13px;
-  transform: translateX(-50%);
-  background: linear-gradient(90deg, rgba(50, 27, 19, .25), rgba(70, 43, 31, .85) 45%, rgba(23, 13, 10, .6));
-  z-index: 4;
-  pointer-events: none;
-  opacity: .75;
+.book-pages:after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 13px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(50,27,19,.25), rgba(70,43,31,.85) 45%, rgba(23,13,10,.6));
+    z-index: 4;
+    pointer-events: none;
+    opacity: .75;
 }
 
 .book-pages{
@@ -1290,11 +1290,7 @@ button:disabled{
     border-radius: 8px;
   }
 
-  .book-frame:after {
-    width: 7px;
-    top: 9px;
-    bottom: 9px;
-  }
+.book-pages:after{width:7px}
 
   .book-pages {
     min-height: 540px;
