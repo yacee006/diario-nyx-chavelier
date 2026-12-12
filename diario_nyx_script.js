@@ -653,13 +653,14 @@ const refreshBook = (targetIndex = currentIndex) => {
                 }
 
                 isTurning = false;
+                root.parentElement.classList.remove('is-turning');
                 renderCurrentPage();
             });
 
-            pageFlip.on('changeState', event => {
+            pageFlip.on('changeState',event => {
                 if (syncingBook) return;
-
                 isTurning = event.data === 'flipping' || event.data === 'user_fold';
+                root.parentElement.classList.toggle('is-turning', isTurning);
                 renderCurrentPage();
             });
 
