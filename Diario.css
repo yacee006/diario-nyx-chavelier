@@ -2243,3 +2243,7 @@ button:disabled{
     display: none !important;
   }
 }
+.book-frame.is-turning::after,
+.book-frame.is-turning .book-pages::after {
+    opacity: 0 !important;
+}
